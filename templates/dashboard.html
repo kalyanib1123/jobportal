@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+
+<h2>Dashboard</h2>
+
+<button onclick="loadJobs()">Load Jobs</button>
+<button onclick="logout()">Logout</button>
+
+<h3>Jobs</h3>
+<div id="jobs"></div>
+
+<script>
+function loadJobs() {
+    fetch("/api/jobs", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + localStorage.getItem("token")
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        let jobsDiv = document.getElementById("jobs");
+        jobsDiv.innerHTML = "";
+
+        data.forEach(job => {
+            jobsDiv.innerHTML += `
+                <p>
+                    <b>${job.title}</b> - ${job.company} (${job.location})
+                </p>
+            `;
+        });
+    })
+    .catch(err => console.log(err));
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "/login";
+}
+</script>
+
+</body>
+</html>

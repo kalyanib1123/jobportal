@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Jobs</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav>
+    <h2>Jobs</h2>
+    <a href="/">Home</a>
+    <button onclick="logout()">Logout</button>
+</nav>
+
+<h2 class="center">Available Jobs</h2>
+
+<div class="job-container" id="jobs"></div>
+
+<script>
+
+// 🔹 Load jobs when page opens
+window.onload = function() {
+    loadJobs();
+};
+
+function loadJobs() {
+    fetch("/api/jobs", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + localStorage.getItem("token")
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        let jobsDiv = document.getElementById("jobs");
+        jobsDiv.innerHTML = "";
+
+        data.forEach(job => {
+            jobsDiv.innerHTML += `
+                <div class="job-card">
+                    <h3>${job.title}</h3>
+                    <p><b>Company:</b> ${job.company}</p>
+                    <p><b>Location:</b> ${job.location}</p>
+                    <p><b>Description:</b> ${job.description || ""}</p>
+                </div>
+            `;
+        });
+
+    })
+    .catch(err => console.log(err));
+}
+
+// 🔹 Logout
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "/login";
+}
+
+</script>
+
+</body>
+</html>

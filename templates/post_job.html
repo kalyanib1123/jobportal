@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Post Job</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="form-box">
+    <h2>Post Job</h2>
+
+    <input type="text" id="title" placeholder="Job Title"><br><br>
+    <input type="text" id="company" placeholder="Company"><br><br>
+    <input type="text" id="location" placeholder="Location"><br><br>
+    <textarea id="description" placeholder="Description"></textarea><br><br>
+
+    <button onclick="postJob()">Post Job</button>
+
+    <p id="msg"></p>
+</div>
+
+<script>
+function postJob() {
+    fetch("/api/post-job", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + localStorage.getItem("token")
+        },
+        body: JSON.stringify({
+            title: document.getElementById("title").value,
+            company: document.getElementById("company").value,
+            location: document.getElementById("location").value,
+            description: document.getElementById("description").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("msg").innerText = data.message;
+    })
+    .catch(err => console.log(err));
+}
+</script>
+
+</body>
+</html>
